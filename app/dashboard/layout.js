@@ -5,11 +5,6 @@ import { createClient } from '../../lib/supabase'
 
 const NAV = [
   { icon: '🏠', label: 'Accueil', href: '/dashboard' },
-  { icon: '🧾', label: 'Recettes', href: '/dashboard/recettes' },
-  { icon: '🥩', label: 'Ingrédients', href: '/dashboard/ingredients' },
-  { icon: '🎯', label: 'Prix IA', href: '/dashboard/prix' },
-  { icon: '📅', label: 'Achalandage', href: '/dashboard/achalandage' },
-  { icon: '⚙️', label: 'Restaurant', href: '/dashboard/restaurant' },
 ]
 
 export default function DashboardLayout({ children }) {
