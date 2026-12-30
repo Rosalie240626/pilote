@@ -291,6 +291,7 @@ export default function Ingredients() {
     const d = { ...drawerIng }
     d.qte_achetee = parseFloat(d.qte_achetee) || null
     d.prix_achat = parseFloat(d.prix_achat) || null
+    d.poids_unitaire_g = d.poids_unitaire_g ? parseFloat(d.poids_unitaire_g) : null
     if (d.prix_achat && d.qte_achetee) d.prix_unitaire = d.prix_achat / d.qte_achetee
     const ancien = ingredients.find(i => i.id === d.id)
     if (ancien && parseFloat(ancien.prix_unitaire) !== parseFloat(d.prix_unitaire)) {
@@ -1140,6 +1141,12 @@ export default function Ingredients() {
               <select value={drawerIng.unite||'kg'} onChange={e => setDrawerIng({...drawerIng,unite:e.target.value})} style={inp}>
                 {['kg','g','L','ml','unité','portion'].map(u => <option key={u}>{u}</option>)}
               </select>
+              {drawerIng.unite === 'unité' && (
+                <div style={{ marginTop:'8px' }}>
+                  <label style={{ color:'var(--muted)', fontSize:'11px', display:'block', marginBottom:'3px' }}>Poids par unité (g)</label>
+                  <input type="number" value={drawerIng.poids_unitaire_g||''} onChange={e => setDrawerIng({...drawerIng,poids_unitaire_g:e.target.value})} placeholder="ex: 45 (1 saucisse = 45g)" style={inp} />
+                </div>
+              )}
             </div>
             <div>
               <label style={{ color:'var(--muted)', fontSize:'11px', display:'block', marginBottom:'3px', textTransform:'uppercase' }}>Format d'achat</label>

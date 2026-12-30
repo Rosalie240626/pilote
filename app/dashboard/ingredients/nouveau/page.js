@@ -6,7 +6,7 @@ import { useRouter } from 'next/navigation'
 const CATEGORIES = ['Viandes','Produits laitiers','Légumes','Fruits','Épicerie','Boissons','Surgelés','Boulangerie','Poissons','Laitiers','Produits secs','Frais','Congelés','Autre']
 
 export default function NouvelIngredient() {
-  const [form, setForm] = useState({ nom:'', marque:'', code_produit:'', categorie:'', fournisseur:'', fournisseur_prefere:'', unite:'kg', format_achat:'', prix_unitaire:'', prix_achat:'', qte_achetee:'', notes:'' })
+  const [form, setForm] = useState({ nom:'', marque:'', code_produit:'', categorie:'', fournisseur:'', fournisseur_prefere:'', unite:'kg', format_achat:'', prix_unitaire:'', prix_achat:'', qte_achetee:'', notes:'', poids_unitaire_g:'' })
   const [orgId, setOrgId] = useState(null)
   const [loading, setLoading] = useState(false)
   const supabase = createClient()
@@ -26,7 +26,7 @@ export default function NouvelIngredient() {
     if (!form.nom || (!form.prix_unitaire && !(form.prix_achat && form.qte_achetee))) return
     setLoading(true)
     const prix_unitaire = form.prix_achat && form.qte_achetee ? parseFloat(form.prix_achat)/parseFloat(form.qte_achetee) : parseFloat(form.prix_unitaire)
-    await supabase.from('ingredients').insert({ ...form, organization_id: orgId, prix_unitaire, prix_achat: form.prix_achat ? parseFloat(form.prix_achat) : null, qte_achetee: form.qte_achetee ? parseFloat(form.qte_achetee) : null })
+    await supabase.from('ingredients').insert({ ...form, poids_unitaire_g: form.poids_unitaire_g ? parseFloat(form.poids_unitaire_g) : null, organization_id: orgId, prix_unitaire, prix_achat: form.prix_achat ? parseFloat(form.prix_achat) : null, qte_achetee: form.qte_achetee ? parseFloat(form.qte_achetee) : null })
     router.push('/dashboard/ingredients')
   }
 
@@ -79,6 +79,9 @@ export default function NouvelIngredient() {
           <div><label style={{ color:'var(--muted)', fontSize:'12px', display:'block', marginBottom:'4px' }}>Prix/unité ($) — ou remplis Prix achat + Qté ci-dessous</label><input type="number" value={form.prix_unitaire} onChange={e => setForm({...form, prix_unitaire:e.target.value})} style={inp} /></div>
           <div><label style={{ color:'var(--muted)', fontSize:'12px', display:'block', marginBottom:'4px' }}>Prix achat ($)</label><input type="number" value={form.prix_achat} onChange={e => setForm({...form, prix_achat:e.target.value})} style={inp} /></div>
         </div>
+        {form.unite === 'unité' && (
+          <div style={{ marginBottom:'12px' }}><label style={{ color:'var(--muted)', fontSize:'12px', display:'block', marginBottom:'4px' }}>Poids par unité (g)</label><input type="number" placeholder="ex: 45 (1 saucisse = 45g)" value={form.poids_unitaire_g} onChange={e => setForm({...form, poids_unitaire_g:e.target.value})} style={inp} /></div>
+        )}
         <div><label style={{ color:'var(--muted)', fontSize:'12px', display:'block', marginBottom:'4px' }}>Qté achetée</label><input placeholder="Ex: 10 (en kg)" value={form.qte_achetee} onChange={e => setForm({...form, qte_achetee:e.target.value})} style={inp} /></div>
         <div style={{ marginTop:'12px' }}><label style={{ color:'var(--muted)', fontSize:'12px', display:'block', marginBottom:'4px' }}>Format d'achat (description)</label><input placeholder="Ex: poche 20kg, 4 paquets de 3" value={form.format_achat} onChange={e => setForm({...form, format_achat:e.target.value})} style={inp} /></div>
         {form.prix_achat && form.qte_achetee && <p style={{ color:'var(--muted)', fontSize:'12px', marginTop:'10px' }}>Prix/{form.unite} calculé : <span style={{ color:'#00E5A0', fontWeight:'700' }}>{(parseFloat(form.prix_achat)/parseFloat(form.qte_achetee)).toFixed(4)}$</span></p>}
